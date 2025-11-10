@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Manipulation System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background-color: #ffffff;
+            color: #000000;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border: 2px solid #000000;
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 3px solid #000000;
+            padding-bottom: 15px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-style: italic;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #000000;
+        }
+
+        .section-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto 20px;
+            background-color: #000000;
+            border: 2px solid #000000;
+        }
+
+        #videoCanvas {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        video {
+            display: none;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .control-group {
+            border: 1px solid #000000;
+            padding: 15px;
+        }
+
+        .control-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 4px;
+            background: #000000;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #000000;
+            cursor: pointer;
+            border: 2px solid #ffffff;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            background: #000000;
+            cursor: pointer;
+            border: 2px solid #ffffff;
+        }
+
+        .btn {
+            background-color: #000000;
+            color: #ffffff;
+            border: 2px solid #000000;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-family: 'Georgia', serif;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #ffffff;
+            color: #000000;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .file-label {
+            display: inline-block;
+            background-color: #000000;
+            color: #ffffff;
+            padding: 12px 24px;
+            cursor: pointer;
+            border: 2px solid #000000;
+            font-family: 'Georgia', serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+        }
+
+        .file-label:hover {
+            background-color: #ffffff;
+            color: #000000;
+        }
+
+        .value-display {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .playback-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .info-panel {
+            background-color: #f5f5f5;
+            border: 1px solid #000000;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Video Manipulation System</h1>
+        <p class="subtitle">Advanced Video Processing and Analysis Tool</p>
+
+        <div class="section">
+            <div class="section-title">1. Video Input</div>
+            <label for="videoFile" class="file-label">Select Video File</label>
+            <input type="file" id="videoFile" accept="video/*">
+            <div class="info-panel" style="margin-top: 15px;">
+                <div class="info-row">
+                    <span>Status:</span>
+                    <span id="statusText">No video loaded</span>
+                </div>
+                <div class="info-row">
+                    <span>Duration:</span>
+                    <span id="durationText">--:--</span>
+                </div>
+                <div class="info-row">
+                    <span>Current Time:</span>
+                    <span id="currentTimeText">--:--</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">2. Video Display</div>
+            <div class="video-container">
+                <canvas id="videoCanvas"></canvas>
+                <video id="videoElement" controls></video>
+            </div>
+            <div class="playback-controls">
+                <button class="btn" id="playBtn">Play</button>
+                <button class="btn" id="pauseBtn">Pause</button>
+                <button class="btn" id="stopBtn">Stop</button>
+                <button class="btn" id="resetBtn">Reset Effects</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">3. Video Manipulation Controls</div>
+            <div class="controls-grid">
+                <div class="control-group">
+                    <label for="brightness">Brightness</label>
+                    <input type="range" id="brightness" min="0" max="200" value="100">
+                    <div class="value-display" id="brightnessValue">100%</div>
+                </div>
+
+                <div class="control-group">
+                    <label for="contrast">Contrast</label>
+                    <input type="range" id="contrast" min="0" max="200" value="100">
+                    <div class="value-display" id="contrastValue">100%</div>
+                </div>
+
+                <div class="control-group">
+                    <label for="saturation">Saturation</label>
+                    <input type="range" id="saturation" min="0" max="200" value="100">
+                    <div class="value-display" id="saturationValue">100%</div>
+                </div>
+
+                <div class="control-group">
+                    <label for="blur">Blur</label>
+                    <input type="range" id="blur" min="0" max="10" value="0" step="0.1">
+                    <div class="value-display" id="blurValue">0px</div>
+                </div>
+
+                <div class="control-group">
+                    <label for="grayscale">Grayscale</label>
+                    <input type="range" id="grayscale" min="0" max="100" value="0">
+                    <div class="value-display" id="grayscaleValue">0%</div>
+                </div>
+
+                <div class="control-group">
+                    <label for="sepia">Sepia</label>
+                    <input type="range" id="sepia" min="0" max="100" value="0">
+                    <div class="value-display" id="sepiaValue">0%</div>
+                </div>
+
+                <div class="control-group">
+                    <label for="hue">Hue Rotate</label>
+                    <input type="range" id="hue" min="0" max="360" value="0">
+                    <div class="value-display" id="hueValue">0°</div>
+                </div>
+
+                <div class="control-group">
+                    <label for="opacity">Opacity</label>
+                    <input type="range" id="opacity" min="0" max="100" value="100">
+                    <div class="value-display" id="opacityValue">100%</div>
+                </div>
+
+                <div class="control-group">
+                    <label for="playbackRate">Playback Speed</label>
+                    <input type="range" id="playbackRate" min="0.25" max="2" value="1" step="0.25">
+                    <div class="value-display" id="playbackRateValue">1.0x</div>
+                </div>
+
+                <div class="control-group">
+                    <label for="volume">Volume</label>
+                    <input type="range" id="volume" min="0" max="100" value="100">
+                    <div class="value-display" id="volumeValue">100%</div>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn" id="invertBtn">Invert Colors</button>
+                <button class="btn" id="flipHBtn">Flip Horizontal</button>
+                <button class="btn" id="flipVBtn">Flip Vertical</button>
+                <button class="btn" id="rotateBtn">Rotate 90°</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">4. Technical Parameters</div>
+            <div class="info-panel">
+                <div class="info-row">
+                    <span>Filter String:</span>
+                    <span id="filterString">none</span>
+                </div>
+                <div class="info-row">
+                    <span>Transform:</span>
+                    <span id="transformString">none</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const videoElement = document.getElementById('videoElement');
+        const canvas = document.getElementById('videoCanvas');
+        const ctx = canvas.getContext('2d');
+        const videoFile = document.getElementById('videoFile');
+
+        let filters = {
+            brightness: 100,
+            contrast: 100,
+            saturation: 100,
+            blur: 0,
+            grayscale: 0,
+            sepia: 0,
+            hue: 0,
+            opacity: 100,
+            invert: 0
+        };
+
+        let transforms = {
+            flipH: 1,
+            flipV: 1,
+            rotate: 0
+        };
+
+        videoFile.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const url = URL.createObjectURL(file);
+                videoElement.src = url;
+                videoElement.load();
+                document.getElementById('statusText').textContent = 'Video loaded: ' + file.name;
+            }
+        });
+
+        videoElement.addEventListener('loadedmetadata', function() {
+            canvas.width = videoElement.videoWidth;
+            canvas.height = videoElement.videoHeight;
+            const duration = formatTime(videoElement.duration);
+            document.getElementById('durationText').textContent = duration;
+        });
+
+        videoElement.addEventListener('timeupdate', function() {
+            document.getElementById('currentTimeText').textContent = formatTime(videoElement.currentTime);
+        });
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function renderFrame() {
+            if (videoElement.paused || videoElement.ended) return;
+            
+            ctx.save();
+            
+            ctx.translate(canvas.width / 2, canvas.height / 2);
+            ctx.rotate(transforms.rotate * Math.PI / 180);
+            ctx.scale(transforms.flipH, transforms.flipV);
+            
+            const filterStr = buildFilterString();
+            ctx.filter = filterStr;
+            
+            ctx.drawImage(videoElement, -canvas.width / 2, -canvas.height / 2, canvas.width, canvas.height);
+            
+            ctx.restore();
+            
+            requestAnimationFrame(renderFrame);
+        }
+
+        function buildFilterString() {
+            let str = `brightness(${filters.brightness}%) `;
+            str += `contrast(${filters.contrast}%) `;
+            str += `saturate(${filters.saturation}%) `;
+            str += `blur(${filters.blur}px) `;
+            str += `grayscale(${filters.grayscale}%) `;
+            str += `sepia(${filters.sepia}%) `;
+            str += `hue-rotate(${filters.hue}deg) `;
+            str += `opacity(${filters.opacity}%) `;
+            str += `invert(${filters.invert}%)`;
+            
+            document.getElementById('filterString').textContent = str;
+            return str;
+        }
+
+        function updateTransformDisplay() {
+            let str = '';
+            if (transforms.flipH === -1) str += 'scaleX(-1) ';
+            if (transforms.flipV === -1) str += 'scaleY(-1) ';
+            if (transforms.rotate !== 0) str += `rotate(${transforms.rotate}deg)`;
+            document.getElementById('transformString').textContent = str || 'none';
+        }
+
+        document.getElementById('brightness').addEventListener('input', function(e) {
+            filters.brightness = e.target.value;
+            document.getElementById('brightnessValue').textContent = e.target.value + '%';
+            buildFilterString();
+        });
+
+        document.getElementById('contrast').addEventListener('input', function(e) {
+            filters.contrast = e.target.value;
+            document.getElementById('contrastValue').textContent = e.target.value + '%';
+            buildFilterString();
+        });
+
+        document.getElementById('saturation').addEventListener('input', function(e) {
+            filters.saturation = e.target.value;
+            document.getElementById('saturationValue').textContent = e.target.value + '%';
+            buildFilterString();
+        });
+
+        document.getElementById('blur').addEventListener('input', function(e) {
+            filters.blur = e.target.value;
+            document.getElementById('blurValue').textContent = e.target.value + 'px';
+            buildFilterString();
+        });
+
+        document.getElementById('grayscale').addEventListener('input', function(e) {
+            filters.grayscale = e.target.value;
+            document.getElementById('grayscaleValue').textContent = e.target.value + '%';
+            buildFilterString();
+        });
+
+        document.getElementById('sepia').addEventListener('input', function(e) {
+            filters.sepia = e.target.value;
+            document.getElementById('sepiaValue').textContent = e.target.value + '%';
+            buildFilterString();
+        });
+
+        document.getElementById('hue').addEventListener('input', function(e) {
+            filters.hue = e.target.value;
+            document.getElementById('hueValue').textContent = e.target.value + '°';
+            buildFilterString();
+        });
+
+        document.getElementById('opacity').addEventListener('input', function(e) {
+            filters.opacity = e.target.value;
+            document.getElementById('opacityValue').textContent = e.target.value + '%';
+            buildFilterString();
+        });
+
+        document.getElementById('playbackRate').addEventListener('input', function(e) {
+            videoElement.playbackRate = parseFloat(e.target.value);
+            document.getElementById('playbackRateValue').textContent = e.target.value + 'x';
+        });
+
+        document.getElementById('volume').addEventListener('input', function(e) {
+            videoElement.volume = e.target.value / 100;
+            document.getElementById('volumeValue').textContent = e.target.value + '%';
+        });
+
+        document.getElementById('playBtn').addEventListener('click', function() {
+            videoElement.play();
+            renderFrame();
+        });
+
+        document.getElementById('pauseBtn').addEventListener('click', function() {
+            videoElement.pause();
+        });
+
+        document.getElementById('stopBtn').addEventListener('click', function() {
+            videoElement.pause();
+            videoElement.currentTime = 0;
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', function() {
+            filters = {
+                brightness: 100,
+                contrast: 100,
+                saturation: 100,
+                blur: 0,
+                grayscale: 0,
+                sepia: 0,
+                hue: 0,
+                opacity: 100,
+                invert: 0
+            };
+            
+            transforms = {
+                flipH: 1,
+                flipV: 1,
+                rotate: 0
+            };
+            
+            document.getElementById('brightness').value = 100;
+            document.getElementById('contrast').value = 100;
+            document.getElementById('saturation').value = 100;
+            document.getElementById('blur').value = 0;
+            document.getElementById('grayscale').value = 0;
+            document.getElementById('sepia').value = 0;
+            document.getElementById('hue').value = 0;
+            document.getElementById('opacity').value = 100;
+            document.getElementById('playbackRate').value = 1;
+            document.getElementById('volume').value = 100;
+            
+            document.getElementById('brightnessValue').textContent = '100%';
+            document.getElementById('contrastValue').textContent = '100%';
+            document.getElementById('saturationValue').textContent = '100%';
+            document.getElementById('blurValue').textContent = '0px';
+            document.getElementById('grayscaleValue').textContent = '0%';
+            document.getElementById('sepiaValue').textContent = '0%';
+            document.getElementById('hueValue').textContent = '0°';
+            document.getElementById('opacityValue').textContent = '100%';
+            document.getElementById('playbackRateValue').textContent = '1.0x';
+            document.getElementById('volumeValue').textContent = '100%';
+            
+            videoElement.playbackRate = 1;
+            videoElement.volume = 1;
+            
+            buildFilterString();
+            updateTransformDisplay();
+        });
+
+        document.getElementById('invertBtn').addEventListener('click', function() {
+            filters.invert = filters.invert === 0 ? 100 : 0;
+            buildFilterString();
+        });
+
+        document.getElementById('flipHBtn').addEventListener('click', function() {
+            transforms.flipH *= -1;
+            updateTransformDisplay();
+        });
+
+        document.getElementById('flipVBtn').addEventListener('click', function() {
+            transforms.flipV *= -1;
+            updateTransformDisplay();
+        });
+
+        document.getElementById('rotateBtn').addEventListener('click', function() {
+            transforms.rotate = (transforms.rotate + 90) % 360;
+            updateTransformDisplay();
+        });
+
+        videoElement.addEventListener('play', renderFrame);
+        
+        buildFilterString();
+        updateTransformDisplay();
+    </script>
+</body>
+</html>
